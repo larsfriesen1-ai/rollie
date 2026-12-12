@@ -14,6 +14,8 @@ Rollie_FILES = Tweak.xm \
 
 Rollie_FRAMEWORKS = UIKit Foundation AVFoundation AssetsLibrary CoreMedia CoreVideo CoreImage QuartzCore CoreGraphics AudioToolbox
 
+Rollie_LDFLAGS = -Wl,-undefined,dynamic_lookup
+
 Rollie_CFLAGS = -fobjc-arc -Wall -Wno-deprecated-declarations -Wno-unused-parameter
 
 include $(THEOS_MAKE_PATH)/tweak.mk
