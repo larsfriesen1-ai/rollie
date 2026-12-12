@@ -75,6 +75,8 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 - (void)thumbnailTapped;
 - (void)handlePanToClose:(UIPanGestureRecognizer *)recognizer;
 - (void)closeScanner;
+- (void)applyStoredFlashMode;
+- (void)handleTapToFocus:(UITapGestureRecognizer *)recognizer;
 @end
 
 @implementation RLScannerViewController {
@@ -187,6 +189,10 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 	UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePanToClose:)];
 	pan.cancelsTouchesInView = NO;
 	[self.view addGestureRecognizer:pan];
+
+	UITapGestureRecognizer *tapToFocus = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleTapToFocus:)];
+	tapToFocus.cancelsTouchesInView = NO;
+	[_previewContainer addGestureRecognizer:tapToFocus];
 
 	_countdownLabel = [[UILabel alloc] initWithFrame:CGRectZero];
 	_countdownLabel.textColor = [UIColor whiteColor];
@@ -637,6 +643,7 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 
 	_shutterButton.videoMode = (mode == RLCameraModeVideo);
 	[self configureOutputsForMode:mode];
+	[self applyStoredFlashMode];
 	[self updateFlashAppearance];
 
 	if (mode == RLCameraModePanorama) {
@@ -1216,6 +1223,7 @@ didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL
 
 	[self updatePreviewMirroring];
 	[self applyZoomPreset:_zoomPreset];
+	[self applyStoredFlashMode];
 	[self updateFlashAppearance];
 }
 
@@ -1320,6 +1328,85 @@ didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL
 		[strongSelf startSession];
 	};
 	[self presentViewController:navigation animated:YES completion:nil];
+}
+
+#pragma mark - Focus / flash state
+
+- (void)applyStoredFlashMode {
+	if (!_device) {
+		return;
+	}
+	RLSettings *settings = [RLSettings sharedSettings];
+
+	if (_mode == RLCameraModeQR || _mode == RLCameraModeVideo) {
+		if (![_device hasTorch] || ![_device isTorchModeSupported:AVCaptureTorchModeOn]) {
+			return;
+		}
+		NSError *error = nil;
+		if ([_device lockForConfiguration:&error]) {
+			[_device setTorchMode:(settings.torch ? AVCaptureTorchModeOn : AVCaptureTorchModeOff)];
+			[_device unlockForConfiguration];
+		}
+		return;
+	}
+
+	if (![_device isFlashModeSupported:AVCaptureFlashModeOn]) {
+		return;
+	}
+	AVCaptureFlashMode mode = AVCaptureFlashModeOff;
+	if (settings.flashSetting == RLFlashSettingAuto) {
+		mode = AVCaptureFlashModeAuto;
+	} else if (settings.flashSetting == RLFlashSettingOn) {
+		mode = AVCaptureFlashModeOn;
+	}
+	NSError *error = nil;
+	if ([_device lockForConfiguration:&error]) {
+		[_device setFlashMode:mode];
+		[_device unlockForConfiguration];
+	}
+}
+
+- (void)handleTapToFocus:(UITapGestureRecognizer *)recognizer {
+	if (recognizer.state != UIGestureRecognizerStateEnded || !_device) {
+		return;
+	}
+	CGPoint point = [recognizer locationInView:_previewContainer];
+	CGPoint devicePoint = point;
+	if ([_previewLayer respondsToSelector:@selector(captureDevicePointOfInterestForPoint:)]) {
+		devicePoint = [_previewLayer captureDevicePointOfInterestForPoint:point];
+	}
+
+	NSError *error = nil;
+	if ([_device lockForConfiguration:&error]) {
+		if ([_device isFocusPointOfInterestSupported] && [_device isFocusModeSupported:AVCaptureFocusModeAutoFocus]) {
+			[_device setFocusPointOfInterest:devicePoint];
+			[_device setFocusMode:AVCaptureFocusModeAutoFocus];
+		}
+		if ([_device isExposurePointOfInterestSupported] && [_device isExposureModeSupported:AVCaptureExposureModeAutoExpose]) {
+			[_device setExposurePointOfInterest:devicePoint];
+			[_device setExposureMode:AVCaptureExposureModeAutoExpose];
+		}
+		[_device unlockForConfiguration];
+	}
+
+	/* A quiet focus square, the way the stock camera shows it. */
+	CGFloat side = 74.0f;
+	UIView *square = [[UIView alloc] initWithFrame:CGRectMake(point.x - side / 2.0f, point.y - side / 2.0f, side, side)];
+	square.backgroundColor = [UIColor clearColor];
+	square.layer.borderColor = [RLAccentYellow() colorWithAlphaComponent:0.9f].CGColor;
+	square.layer.borderWidth = 1.5f;
+	square.alpha = 0.0f;
+	[_previewContainer addSubview:square];
+
+	[UIView animateWithDuration:0.12 animations:^{
+		square.alpha = 1.0f;
+	} completion:^(BOOL finished) {
+		[UIView animateWithDuration:0.35 delay:0.45 options:0 animations:^{
+			square.alpha = 0.0f;
+		} completion:^(BOOL done) {
+			[square removeFromSuperview];
+		}];
+	}];
 }
 
 #pragma mark - Dismissal

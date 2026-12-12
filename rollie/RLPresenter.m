@@ -45,7 +45,9 @@ static BOOL RLHintShown = NO;
 		if (RLHostButton.superview != window) {
 			[RLHostButton removeFromSuperview];
 			[window addSubview:RLHostButton];
-		} else {
+		} else if (window.rootViewController.presentedViewController == nil) {
+			/* Only float above the camera's own chrome, never above the
+			   camera's modals (settings sheets, review, ...). */
 			[window bringSubviewToFront:RLHostButton];
 		}
 		RLHostWindow = window;
