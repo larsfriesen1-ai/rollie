@@ -6,7 +6,7 @@ Description: QR / barcode scanning built straight into the iOS 7 Camera app.
  Rollie adds a scanner to the stock Camera that is styled exactly like the
  stock iOS 7 camera: same translucent pills, same yellow mode dial, same
  ring shutter. Point it at a QR code and Rollie can open websites, download
- files, join/read Wi-Fi networks, call, mail, text, save contacts, open
+ files, copy Wi-Fi passwords, call, mail, text, copy contact cards, open
  Cydia packages and more.
  .
  Built and test-targeted for the iPhone 4S on iOS 7.1.2 (armv7).

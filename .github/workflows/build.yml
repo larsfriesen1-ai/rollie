@@ -71,7 +71,7 @@ jobs:
           cp -f packages/*.deb dist/
           chmod +x scripts/make-repo.sh
           REPO_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" ./scripts/make-repo.sh
-          ls -l dist repo
+          ls -l dist docs
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
@@ -79,7 +79,8 @@ jobs:
           name: rollie-deb
           path: |
             packages/*.deb
-            repo/**
+            dist/*.deb
+            docs/**
           if-no-files-found: error
 
       - name: Upload build log
@@ -95,7 +96,7 @@ jobs:
         run: |
           git config --local user.email "ci@rollie.local"
           git config --local user.name "Rollie CI"
-          git add -f dist repo
+          git add -f dist docs
           git diff --cached --quiet && echo "dist already up to date" || \
             git commit -m "chore(ci): update built .deb [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
