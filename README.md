@@ -39,6 +39,14 @@ The `.deb` is verified by CI to contain an **armv7 Mach-O** dylib with
 `/Library/MobileSubstrate/DynamicLibraries/`, and target the
 `com.apple.camera` bundle only.
 
+Every symbol the dylib imports is available on iOS 7.0 — CI builds with
+warnings-as-errors and the binary has **no weak imports left**. Two Core Image
+QR symbols (`CIDetectorTypeQRCode`, `CIQRCodeFeature`) only exist from iOS 8,
+so Rollie resolves them with `dlsym`/`NSClassFromString` at runtime instead of
+linking them. On iOS 7.1.2 live scanning therefore runs entirely on
+`AVCaptureMetadataOutput` (which is iOS 7 native); the freeze-frame decoder and
+the video-frame fallback switch themselves on automatically on iOS 8+.
+
 ---
 
 ## Install
@@ -204,6 +212,10 @@ the new `.deb` back to the branch.
   a multi-exposure merge.
 * **Filters** apply to captured photos, not the live preview (the A5 can't
   afford a live Core Image chain next to a 8 MP still pipeline).
+* **QR mode's shutter** is a "confirm scan" button on iOS 7: it takes the still
+  and immediately opens the code that was framed a moment ago. Decoding a
+  *frozen* frame needs Core Image's QR detector, which Apple only shipped in
+  iOS 8 — on newer firmware the same button decodes the still itself.
 * **Video** records without audio, to avoid the iOS 7 microphone prompt.
 * **Wi-Fi codes** can't be joined programmatically on iOS 7 — Rollie shows the
   credentials and copies the password.
