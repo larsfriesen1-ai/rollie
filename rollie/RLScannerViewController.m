@@ -12,6 +12,7 @@
 #import "RLSettings.h"
 #import "RLTheme.h"
 
+#import <AVFoundation/AVFoundation.h>
 #import <AssetsLibrary/AssetsLibrary.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <CoreImage/CoreImage.h>

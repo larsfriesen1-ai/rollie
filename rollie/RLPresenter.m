@@ -103,7 +103,7 @@ static BOOL RLHintShown = NO;
 	if (RLScannerVisible) {
 		return;
 	}
-	UIWindow *window = RLSHostWindow ? RLSHostWindow : [UIApplication sharedApplication].keyWindow;
+	UIWindow *window = RLHostWindow ? RLHostWindow : [UIApplication sharedApplication].keyWindow;
 	UIViewController *root = window.rootViewController;
 	if (!root) {
 		return;
@@ -116,7 +116,7 @@ static BOOL RLHintShown = NO;
 	}
 
 	RLScannerViewController *scanner = [[RLScannerViewController alloc] initWithInitialMode:[[RLSettings sharedSettings] mode]];
-	__weak RLPillButton *weakButton = RLSHostButton;
+	__weak RLPillButton *weakButton = RLHostButton;
 	scanner.dismissHandler = ^{
 		RLScannerVisible = NO;
 		weakButton.hidden = NO;
