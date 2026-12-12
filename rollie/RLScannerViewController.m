@@ -20,6 +20,33 @@
 #import <CoreVideo/CoreVideo.h>
 #import <QuartzCore/QuartzCore.h>
 #import <math.h>
+#import <dlfcn.h>
+
+/* CIDetectorTypeQRCode and CIQRCodeFeature only exist from iOS 8, while our
+   deployment target is 7.0. Resolve them at runtime so the tweak never
+   touches a NULL weak symbol on iOS 7.1.2. */
+static NSString *RLQRDetectorType(void) {
+	static NSString *type = nil;
+	static BOOL resolved = NO;
+	if (!resolved) {
+		resolved = YES;
+		NSString **symbol = (NSString **)dlsym(RTLD_DEFAULT, "CIDetectorTypeQRCode");
+		if (symbol && *symbol) {
+			type = *symbol;
+		}
+	}
+	return type;
+}
+
+static Class RLQRCodeFeatureClass(void) {
+	static Class cls = Nil;
+	static BOOL resolved = NO;
+	if (!resolved) {
+		resolved = YES;
+		cls = NSClassFromString(@"CIQRCodeFeature");
+	}
+	return cls;
+}
 
 static const CGFloat kRLBottomBarHeight = 112.0f;
 static const CGFloat kRLShutterSize = 66.0f;
@@ -121,6 +148,8 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 	BOOL _sessionBuilt;
 	NSString *_lastPayload;
 	CFTimeInterval _lastPayloadTime;
+	NSString *_lastSeenPayload;
+	CFTimeInterval _lastSeenTime;
 	UIImage *_lastCapture;
 
 	CIDetector *_fallbackDetector;
@@ -216,9 +245,11 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 												 name:AVCaptureSessionRuntimeErrorNotification
 											   object:nil];
 
-	_fallbackDetector = [CIDetector detectorOfType:CIDetectorTypeQRCode
-										   context:nil
-										   options:@{CIDetectorAccuracy: CIDetectorAccuracyHigh}];
+	if (RLQRDetectorType()) {
+		_fallbackDetector = [CIDetector detectorOfType:RLQRDetectorType()
+											   context:nil
+											   options:@{CIDetectorAccuracy: CIDetectorAccuracyHigh}];
+	}
 
 	_modeDial.selectedIndex = _mode;
 	_shutterButton.videoMode = (_mode == RLCameraModeVideo);
@@ -560,7 +591,9 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 					[_session removeOutput:_metadataOutput];
 					_metadataOutput = nil;
 				}
-				[self installFallbackVideoOutput];
+				if (RLQRDetectorType()) {
+					[self installFallbackVideoOutput];
+				}
 			}
 		}
 
@@ -949,6 +982,9 @@ didOutputMetadataObjects:(NSArray *)metadataObjects
 			rect = CGRectStandardize(rect);
 		}
 
+		_lastSeenPayload = payload;
+		_lastSeenTime = CACurrentMediaTime();
+
 		if (![self shouldAcceptPayload:payload]) {
 			continue;
 		}
@@ -977,9 +1013,13 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 		return;
 	}
 	CIImage *image = [CIImage imageWithCVPixelBuffer:pixelBuffer];
+	Class qrFeatureClass = RLQRCodeFeatureClass();
+	if (!qrFeatureClass) {
+		return;
+	}
 	NSArray *features = [_fallbackDetector featuresInImage:image];
 	for (CIFeature *feature in features) {
-		if (![feature isKindOfClass:[CIQRCodeFeature class]]) {
+		if (![feature isKindOfClass:qrFeatureClass]) {
 			continue;
 		}
 		CIQRCodeFeature *code = (CIQRCodeFeature *)feature;
@@ -1035,13 +1075,21 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 		}
 
 		if (qrMode) {
-			NSString *payload = [self decodeQRFromImage:image];
+			NSString *recent = nil;
+			if ([self->_lastSeenPayload length] &&
+				(CACurrentMediaTime() - self->_lastSeenTime) < 2.5) {
+				recent = self->_lastSeenPayload;
+			}
+			NSString *payload = [recent length] ? recent : [self decodeQRFromImage:image];
+			BOOL canDecodeStills = (RLQRDetectorType() != nil);
 			dispatch_async(dispatch_get_main_queue(), ^{
 				[self flashScreen];
 				if ([payload length]) {
 					[self handlePayload:payload];
-				} else {
+				} else if (canDecodeStills) {
 					RLToast(@"No code in this frame");
+				} else {
+					RLToast(@"Line the code up inside the frame");
 				}
 			});
 			return;
@@ -1127,16 +1175,23 @@ didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
 }
 
 - (NSString *)decodeQRFromImage:(UIImage *)image {
+	NSString *type = RLQRDetectorType();
+	if (!type) {
+		/* iOS 7: no CoreImage QR detector. Live metadata scanning is the
+		   supported path there. */
+		return nil;
+	}
 	CIDetector *detector = _fallbackDetector;
 	if (!detector) {
-		detector = [CIDetector detectorOfType:CIDetectorTypeQRCode
+		detector = [CIDetector detectorOfType:type
 									  context:nil
 									  options:@{CIDetectorAccuracy: CIDetectorAccuracyHigh}];
 	}
 	CIImage *ciImage = [CIImage imageWithCGImage:image.CGImage];
 	NSArray *features = [detector featuresInImage:ciImage];
+	Class qrFeatureClass = RLQRCodeFeatureClass();
 	for (CIFeature *feature in features) {
-		if ([feature isKindOfClass:[CIQRCodeFeature class]]) {
+		if (qrFeatureClass && [feature isKindOfClass:qrFeatureClass]) {
 			NSString *message = [(CIQRCodeFeature *)feature messageString];
 			if ([message length]) {
 				return message;
