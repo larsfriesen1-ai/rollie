@@ -17,6 +17,8 @@
 #import <CoreImage/CoreImage.h>
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
+#import <QuartzCore/QuartzCore.h>
+#import <math.h>
 
 static const CGFloat kRLBottomBarHeight = 112.0f;
 static const CGFloat kRLShutterSize = 66.0f;
@@ -27,6 +29,51 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 									   AVCaptureVideoDataOutputSampleBufferDelegate,
 									   AVCaptureFileOutputRecordingDelegate,
 									   UIAlertViewDelegate>
+@end
+
+@interface RLScannerViewController (Private)
+- (void)buildTopBarChrome;
+- (void)buildBottomBarChrome;
+- (void)buildOptionsPanel;
+- (void)refreshOptionButtons;
+- (AVCaptureDevice *)deviceAtPosition:(AVCaptureDevicePosition)position;
+- (void)buildSessionIfNeeded;
+- (void)configureOutputsForMode:(NSInteger)mode;
+- (void)installFallbackVideoOutput;
+- (void)startSession;
+- (void)stopSession;
+- (void)applicationDidBecomeActive;
+- (void)sessionRuntimeError:(NSNotification *)notification;
+- (void)updatePreviewMirroring;
+- (void)switchToMode:(NSInteger)mode;
+- (void)toggleFlashOrTorch;
+- (void)toggleTorch;
+- (void)updateFlashAppearance;
+- (void)updateHDRAppearance;
+- (void)toggleHDR;
+- (void)setZoomPreset:(NSInteger)preset;
+- (void)applyZoomPreset:(NSInteger)preset;
+- (void)toggleOptions;
+- (void)optionTapped:(RLPillButton *)button;
+- (void)showFilters;
+- (void)shutterTapped;
+- (void)runCountdownFrom:(NSInteger)seconds completion:(void (^)(void))completion;
+- (void)flashScreen;
+- (BOOL)shouldAcceptPayload:(NSString *)payload;
+- (void)captureStill;
+- (void)image:(UIImage *)image didFinishSavingWithError:(NSError *)error contextInfo:(void *)contextInfo;
+- (void)playShutterSound;
+- (UIImage *)processedImageFromImage:(UIImage *)image square:(BOOL)square;
+- (NSString *)decodeQRFromImage:(UIImage *)image;
+- (void)toggleRecording;
+- (void)flipCamera;
+- (void)showDetectionRect:(CGRect)rect payload:(NSString *)payload;
+- (void)hideDetection;
+- (void)handlePayload:(NSString *)payload;
+- (void)presentResultForLink:(RLLink *)link;
+- (void)thumbnailTapped;
+- (void)handlePanToClose:(UIPanGestureRecognizer *)recognizer;
+- (void)closeScanner;
 @end
 
 @implementation RLScannerViewController {

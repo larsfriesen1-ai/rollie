@@ -51,6 +51,14 @@ static NSArray *RLDownloadExtensions(void) {
 }
 
 @interface RLLink ()
++ (void)parseWiFiInto:(RLLink *)link payload:(NSString *)payload;
++ (NSString *)contactNameForPayload:(NSString *)payload;
++ (NSString *)otpNameForURL:(NSURL *)url;
++ (NSString *)queryValueForKey:(NSString *)key inURL:(NSURL *)url;
++ (NSString *)matmsgValue:(NSString *)key payload:(NSString *)payload;
++ (NSString *)readableURLString:(NSString *)string;
+- (void)buildActions;
+- (BOOL)isImageDownload;
 @end
 
 @implementation RLLink

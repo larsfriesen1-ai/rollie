@@ -5,8 +5,9 @@
 #import "RLDownloadManager.h"
 #import "RLTheme.h"
 #import <UIKit/UIKit.h>
+#import <math.h>
 
-static NSString *RLTopViewController(void) {
+static UIViewController *RLTopViewController(void) {
 	UIViewController *root = [UIApplication sharedApplication].keyWindow.rootViewController;
 	while (root.presentedViewController) {
 		root = root.presentedViewController;
@@ -205,7 +206,7 @@ static NSString *RLTopViewController(void) {
 	[info setObject:@(interactive) forKey:@"interactive"];
 
 	NSURLSessionDownloadTask *task = [_session downloadTaskWithURL:url];
-	[_taskInfo setObject:info forKey:@([[task taskIdentifier] description])];
+	[_taskInfo setObject:info forKey:@(task.taskIdentifier)];
 	[task resume];
 
 	if (interactive) {
@@ -247,7 +248,7 @@ static NSString *RLTopViewController(void) {
 	 didWriteData:(int64_t)bytesWritten
 totalBytesWritten:(int64_t)totalBytesWritten
 totalBytesExpectedToWrite:(int64_t)totalBytesExpectedToWrite {
-	NSDictionary *info = [_taskInfo objectForKey:@([[downloadTask taskIdentifier] description])];
+	NSDictionary *info = [_taskInfo objectForKey:@(downloadTask.taskIdentifier)];
 	if (!info || ![info objectForKey:@"completion"]) {
 		if (_hud && totalBytesExpectedToWrite > 0) {
 			CGFloat progress = (CGFloat)totalBytesWritten / (CGFloat)totalBytesExpectedToWrite;
@@ -273,7 +274,7 @@ totalBytesExpectedToWrite:(int64_t)totalBytesExpectedToWrite {
 - (void)URLSession:(NSURLSession *)session
 	  downloadTask:(NSURLSessionDownloadTask *)downloadTask
 didFinishDownloadingToURL:(NSURL *)location {
-	NSString *key = @([[downloadTask taskIdentifier] description]);
+	NSNumber *key = @(downloadTask.taskIdentifier);
 	NSMutableDictionary *info = [_taskInfo objectForKey:key];
 	if (!info) {
 		return;
@@ -296,7 +297,7 @@ didFinishDownloadingToURL:(NSURL *)location {
 }
 
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
-	NSString *key = @([[task taskIdentifier] description]);
+	NSNumber *key = @(task.taskIdentifier);
 	NSMutableDictionary *info = [_taskInfo objectForKey:key];
 	if (!info) {
 		return;

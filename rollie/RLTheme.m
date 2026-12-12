@@ -3,6 +3,7 @@
 //
 
 #import "RLTheme.h"
+#import <math.h>
 
 UIColor *RLColorRGBA(CGFloat r, CGFloat g, CGFloat b, CGFloat a) {
 	return [UIColor colorWithRed:(r / 255.0f) green:(g / 255.0f) blue:(b / 255.0f) alpha:a];
