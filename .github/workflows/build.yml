@@ -49,22 +49,11 @@ jobs:
           make clean > /dev/null 2>&1 || true
           make package FINALPACKAGE=1 > build.log 2>&1 && status=0 || status=$?
           tail -n 40 build.log || true
-          if [ $status -ne 0 ]; then
-            python3 - <<'PY'
-import re
-try:
-    raw = open('build.log', errors='ignore').read()
-except OSError:
-    raw = 'no build log'
-clean = [re.sub(r'\x1b\[[0-9;]*m', '', l).rstrip() for l in raw.splitlines()]
-errs = [l for l in clean if re.search(r'error:|undefined symbol|symbol\(s\) not found|fatal|not found for', l)]
-warns = [l for l in clean if 'warning:' in l]
-digest = errs[:30] + ['--- warnings ---'] + warns[:12] + ['--- tail ---'] + clean[-18:]
-print('::error title=Rollie build::' + '\n'.join(digest).replace('%', '%25').replace('\r', '').replace('\n', '%0A'))
-PY
+          if [ "$status" -ne 0 ]; then
+            python3 scripts/ci-digest.py build.log
           fi
           ls -l packages/ || true
-          exit $status
+          exit "$status"
 
       - name: Generate Cydia repo metadata
         run: |
