@@ -1,0 +1,7 @@
+.theos/
+.theos*
+packages/
+obj/
+*.deb.bak
+.DS_Store
+build/

@@ -1,0 +1,70 @@
+name: Build Rollie .deb
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: theos package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential fakeroot rsync curl perl zip git libxml2-utils \
+            libtinfo6 xz-utils dpkg-dev
+
+      - name: Install Theos
+        run: |
+          export THEOS="$HOME/theos"
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+
+      - name: Install iOS toolchain (clang + ld64 + ldid)
+        run: |
+          curl -sL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz -o /tmp/toolchain.tar.xz
+          mkdir -p "$THEOS/toolchain"
+          tar -xf /tmp/toolchain.tar.xz -C "$THEOS/toolchain"
+          test -x "$THEOS/toolchain/linux/iphone/bin/clang"
+
+      - name: Install iPhoneOS 9.3 SDK (last SDK that still ships armv7)
+        run: |
+          "$THEOS/bin/install-sdk" iPhoneOS9.3
+          ls "$THEOS/sdks"
+
+      - name: Build package
+        run: |
+          make clean || true
+          make package FINALPACKAGE=1
+          ls -l packages/
+
+      - name: Generate Cydia repo metadata
+        run: |
+          chmod +x scripts/make-repo.sh
+          ./scripts/make-repo.sh
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollie-deb
+          path: |
+            packages/*.deb
+            repo/**
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            .theos/**
+          if-no-files-found: ignore
