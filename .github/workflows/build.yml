@@ -42,9 +42,17 @@ jobs:
 
       - name: Build package
         run: |
-          make clean || true
-          make package FINALPACKAGE=1
-          ls -l packages/
+          make clean > /dev/null 2>&1 || true
+          make package FINALPACKAGE=1 > build.log 2>&1 && status=0 || status=$?
+          tail -n 40 build.log || true
+          if [ $status -ne 0 ]; then
+            echo "--- diagnostics ---"
+            grep -E "(error|Error|warning):" build.log | head -n 40 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+          fi
+          ls -l packages/ || true
+          exit $status
 
       - name: Generate Cydia repo metadata
         run: |
@@ -60,11 +68,10 @@ jobs:
             repo/**
           if-no-files-found: error
 
-      - name: Upload build log on failure
-        if: failure()
+      - name: Upload build log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: |
-            .theos/**
+          path: build.log
           if-no-files-found: ignore
