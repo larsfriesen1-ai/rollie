@@ -30,9 +30,12 @@ static NSString *RLQRDetectorType(void) {
 	static BOOL resolved = NO;
 	if (!resolved) {
 		resolved = YES;
-		NSString **symbol = (NSString **)dlsym(RTLD_DEFAULT, "CIDetectorTypeQRCode");
-		if (symbol && *symbol) {
-			type = *symbol;
+		void *symbol = dlsym(RTLD_DEFAULT, "CIDetectorTypeQRCode");
+		if (symbol) {
+			NSString *__unsafe_unretained *value = (NSString *__unsafe_unretained *)symbol;
+			if (*value) {
+				type = *value;
+			}
 		}
 	}
 	return type;
