@@ -40,9 +40,13 @@ jobs:
           test -x "$THEOS/toolchain/linux/iphone/bin/clang"
 
       - name: Install iPhoneOS 10.3 SDK (newest SDK that still ships armv7)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          "$THEOS/bin/install-sdk" iPhoneOS10.3
+          "$THEOS/bin/install-sdk" iPhoneOS10.3 ||             curl -sL "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS10.3.sdk.tar.xz" |
+            tar -xJ -C "$THEOS/sdks"
           ls "$THEOS/sdks"
+          test -f "$THEOS/sdks/iPhoneOS10.3.sdk/usr/lib/system/liblaunch.tbd"
 
       - name: Build package
         run: |
