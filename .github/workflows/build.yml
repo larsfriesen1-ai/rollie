@@ -39,9 +39,9 @@ jobs:
           tar -xf /tmp/toolchain.tar.xz -C "$THEOS/toolchain"
           test -x "$THEOS/toolchain/linux/iphone/bin/clang"
 
-      - name: Install iPhoneOS 9.3 SDK (last SDK that still ships armv7)
+      - name: Install iPhoneOS 10.3 SDK (newest SDK that still ships armv7)
         run: |
-          "$THEOS/bin/install-sdk" iPhoneOS9.3
+          "$THEOS/bin/install-sdk" iPhoneOS10.3
           ls "$THEOS/sdks"
 
       - name: Build package

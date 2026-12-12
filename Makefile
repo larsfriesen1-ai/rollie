@@ -1,4 +1,4 @@
-export TARGET = iphone:clang:9.3:7.0
+export TARGET = iphone:clang:10.3:7.0
 export ARCHS = armv7
 
 # Theos turns every warning into an error by default. Rollie builds clean,
