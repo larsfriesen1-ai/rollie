@@ -385,9 +385,11 @@ static NSArray *RLDownloadExtensions(void) {
 			[actions addObject:[RLAction actionWithIdentifier:RLActionOpen title:@"Open in Safari" glyph:@"link"]];
 			break;
 		case RLLinkKindCydia:
-			[actions addObject:[RLAction actionWithIdentifier:RLActionOpen title:@"Open in Cydia" glyph:@"package"]];
 			if (self.isDownload) {
 				[actions addObject:[RLAction actionWithIdentifier:RLActionDownload title:@"Download .deb" glyph:@"download"]];
+				[actions addObject:[RLAction actionWithIdentifier:RLActionOpen title:@"Open Link in Safari" glyph:@"link"]];
+			} else {
+				[actions addObject:[RLAction actionWithIdentifier:RLActionOpen title:@"Open in Cydia" glyph:@"package"]];
 			}
 			break;
 		case RLLinkKindAppStore:

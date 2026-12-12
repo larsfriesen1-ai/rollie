@@ -481,6 +481,8 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 	_previewLayer.session = _session;
 	[self configureOutputsForMode:_mode];
 	[self updatePreviewMirroring];
+	[self applyZoomPreset:_zoomPreset];
+	[self applyStoredFlashMode];
 }
 
 - (void)configureOutputsForMode:(NSInteger)mode {
@@ -1310,6 +1312,12 @@ didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL
 
 - (void)presentResultForLink:(RLLink *)link {
 	if (_resultPresented) {
+		return;
+	}
+	if (self.presentedViewController) {
+		/* Something of ours is already on screen (share sheet, alert...).
+		   Don't swallow the event; let the next frame try again. */
+		_lastPayloadTime = CACurrentMediaTime();
 		return;
 	}
 	_resultPresented = YES;
