@@ -12,6 +12,12 @@ It decodes QR codes and the usual 1D/2D barcodes, then acts on them: open
 websites, download files, read Wi-Fi passwords, call, text, mail, open Maps,
 copy contact cards, open Cydia packages and App Store links.
 
+![Rollie layout reference](docs/ui-layout.png)
+
+*Layout reference rendered from the tweak's own metrics (320 × 480 pt @2×) —
+not a device screenshot. Left: the stock camera with the Rollie pill injected.
+Right: the Rollie scanner in QR mode.*
+
 A ready-to-install package is committed at
 [`dist/com.rollie.camqr_1.0.0_iphoneos-arm.deb`](dist/com.rollie.camqr_1.0.0_iphoneos-arm.deb)
 and rebuilt by CI on every push.
