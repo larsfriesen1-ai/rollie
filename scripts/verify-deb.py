@@ -50,8 +50,8 @@ def main():
     listing = subprocess.check_output(["dpkg-deb", "-c", deb]).decode()
     print(listing)
     required = [
-        "./Library/MobileSubstrate/DynamicLibraries/Rollie.dylib",
-        "./Library/MobileSubstrate/DynamicLibraries/Rollie.plist",
+        "Library/MobileSubstrate/DynamicLibraries/Rollie.dylib",
+        "Library/MobileSubstrate/DynamicLibraries/Rollie.plist",
     ]
     for path in required:
         if path not in listing:
