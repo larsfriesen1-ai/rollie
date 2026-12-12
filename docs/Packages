@@ -17,8 +17,8 @@ Architecture: iphoneos-arm
 Version: 1.0.0
 Installed-Size: 220
 Filename: debs/com.rollie.camqr_1.0.0_iphoneos-arm.deb
-Size: 67980
-MD5sum: da644c515e9bdc47cfcea05ff8f34cb1
-SHA1: b21ba3f996f72d59064b66f4145e17134cdf3b62
-SHA256: 818fe19c108139071add911d846dbbac1fe297b0a21968e336dd19cd30cce6e8
+Size: 68300
+MD5sum: 98c545d61973ac5b4c5058637e7c5814
+SHA1: 3e89d4a4778046cd37f2b272df0c691af6d7a6a6
+SHA256: 3ecaa30542e9edd8a4386112b61f9002f19c5b3ef075388bd73acac9a36c701d
 
