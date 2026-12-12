@@ -248,7 +248,7 @@ static const NSTimeInterval kRLRescanCooldown = 3.0;
 	return NO;
 }
 
-- (NSUInteger)supportedInterfaceOrientations {
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
 	return UIInterfaceOrientationMaskPortrait;
 }
 

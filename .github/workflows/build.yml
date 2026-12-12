@@ -8,10 +8,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: theos package
     runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message || '', '[ci-log]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -75,3 +79,13 @@ jobs:
           name: build-log
           path: build.log
           if-no-files-found: ignore
+
+      - name: Publish build log to branch (debug)
+        if: always() && github.event_name == 'push'
+        run: |
+          cp build.log ci-build.log 2>/dev/null || echo "no build log produced" > ci-build.log
+          git config --local user.email "ci@rollie.local"
+          git config --local user.name "Rollie CI"
+          git add -f ci-build.log
+          git commit -m "ci: build log [ci-log]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
