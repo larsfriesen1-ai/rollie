@@ -1,0 +1,24 @@
+Package: com.rollie.camqr
+Name: Rollie
+Description: QR / barcode scanning built straight into the iOS 7 Camera app.
+ Rollie adds a scanner to the stock Camera that is styled exactly like the
+ stock iOS 7 camera: same translucent pills, same yellow mode dial, same
+ ring shutter. Point it at a QR code and Rollie can open websites, download
+ files, copy Wi-Fi passwords, call, mail, text, copy contact cards, open
+ Cydia packages and more.
+ .
+ Built and test-targeted for the iPhone 4S on iOS 7.1.2 (armv7).
+Maintainer: Rollie
+Author: Rollie
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 7.0)
+Tag: purpose::extension, compatible::ios7
+Architecture: iphoneos-arm
+Version: 1.0.0
+Installed-Size: 220
+Filename: debs/com.rollie.camqr_1.0.0_iphoneos-arm.deb
+Size: 66866
+MD5sum: 53f6c486469d63ab9a8bebf403fa2eab
+SHA1: a695f5cbec9ae5f55b40ed09ac661930169a7bcf
+SHA256: 3809ede1435396edceeb6e479d13842bd0860d8d5bad9b81360a0a432a273c39
+
