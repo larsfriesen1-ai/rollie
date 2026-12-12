@@ -60,7 +60,10 @@ jobs:
 
       - name: Verify package
         run: |
-          python3 scripts/verify-deb.py "$(ls packages/*.deb | head -n1)"
+          set -o pipefail
+          deb="$(ls packages/*.deb | head -n1)"
+          echo "verifying $deb"
+          python3 scripts/verify-deb.py "$deb" 2>&1 | tee verify.log
 
       - name: Stage distributables
         run: |
@@ -100,7 +103,7 @@ jobs:
       - name: Publish failure log for debugging
         if: failure()
         run: |
-          cp build.log ci-build.log 2>/dev/null || echo "no build log produced" > ci-build.log
+          { echo "===== verify.log ====="; cat verify.log 2>/dev/null; echo "===== build.log (tail) ====="; tail -n 120 build.log 2>/dev/null; } > ci-build.log
           git config --local user.email "ci@rollie.local"
           git config --local user.name "Rollie CI"
           git add -f ci-build.log
