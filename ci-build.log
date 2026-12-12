@@ -1,0 +1,55 @@
+[1;31m> [1;3;39mMaking all in rollie…[m
+[1;31m> [1;3;39mMaking all for tweak Rollie…[m
+[0;33m==> [1;33mWarning:[m GO_EASY_ON_ME quiets all errors, which is bad practice. Please migrate to Clang directives (e.g., -Wno-<blah> or #pragma clang diagnostic).
+[0;31m==> [1;39mPreprocessing Tweak.xm…[m
+[0;32m==> [1;39mCompiling RLSettings.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLHistoryStore.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLDownloadManager.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLLinkParser.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLTheme.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLResultViewController.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLChrome.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLPresenter.m (armv7)…[m
+[0;32m==> [1;39mCompiling RLScannerViewController.m (armv7)…[m
+[0;32m==> [1;39mCompiling Tweak.xm (armv7)…[m
+[0;33m==> [1;39mLinking tweak Rollie (armv7)…[m
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/libobjc.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//Foundation.framework/Foundation.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//AssetsLibrary.framework/AssetsLibrary.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreFoundation.framework/CoreFoundation.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreVideo.framework/CoreVideo.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreImage.framework/CoreImage.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//AVFoundation.framework/AVFoundation.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//QuartzCore.framework/QuartzCore.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreMedia.framework/CoreMedia.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//AudioToolbox.framework/AudioToolbox.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreGraphics.framework/CoreGraphics.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/libSystem.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/libc++.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//UIKit.framework/UIKit.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//MediaToolbox.framework/MediaToolbox.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreText.framework/CoreText.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreMIDI.framework/CoreMIDI.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//OpenGLES.framework/OpenGLES.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CoreAudio.framework/CoreAudio.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//Security.framework/Security.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//Metal.framework/Metal.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks//CFNetwork.framework/CFNetwork.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/Frameworks/AVFoundation.framework/libAVFAudio.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/libextension.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/System/Library/PrivateFrameworks/UIFoundation.framework/UIFoundation.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libcache.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libcommonCrypto.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libcompiler_rt.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libcopyfile.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libcorecrypto.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libdispatch.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libdyld.tbd) built for iOS Simulator
+ld: warning: building for iOS, but linking in .tbd file (/home/runner/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/libkeymgr.tbd) built for iOS Simulator
+ld: file not found: /usr/lib/system/liblaunch.dylib for architecture armv7
+clang-11: [0;1;31merror: [0mlinker command failed with exit code 1 (use -v to see invocation)[0m
+make[4]: *** [/home/runner/theos/makefiles/instance/library.mk:52: /home/runner/work/rollie/rollie/.theos/obj/armv7/Rollie.dylib] Error 1
+make[3]: *** [/home/runner/theos/makefiles/instance/library.mk:52: /home/runner/work/rollie/rollie/.theos/obj/armv7/Rollie.dylib] Error 2
+make[2]: *** [/home/runner/theos/makefiles/instance/library.mk:37: internal-library-all_] Error 2
+make[1]: *** [/home/runner/theos/makefiles/master/rules.mk:146: Rollie.all.tweak.variables] Error 2
+make: *** [/home/runner/theos/makefiles/master/aggregate.mk:12: internal-all] Error 2
