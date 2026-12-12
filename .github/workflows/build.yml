@@ -15,7 +15,6 @@ jobs:
   build:
     name: theos package
     runs-on: ubuntu-latest
-    if: ${{ !contains(github.event.head_commit.message || '', '[ci-log]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,7 +42,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          "$THEOS/bin/install-sdk" iPhoneOS10.3 ||             curl -sL "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS10.3.sdk.tar.xz" |
+          "$THEOS/bin/install-sdk" iPhoneOS10.3 || \
+            curl -sL "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS10.3.sdk.tar.xz" |
             tar -xJ -C "$THEOS/sdks"
           ls "$THEOS/sdks"
           test -f "$THEOS/sdks/iPhoneOS10.3.sdk/usr/lib/system/liblaunch.tbd"
@@ -52,19 +52,25 @@ jobs:
         run: |
           make clean > /dev/null 2>&1 || true
           make package FINALPACKAGE=1 > build.log 2>&1 && status=0 || status=$?
-          tail -n 40 build.log || true
+          tail -n 30 build.log || true
           if [ "$status" -ne 0 ]; then
             python3 scripts/ci-digest.py build.log
           fi
-          ls -l packages/ || true
           exit "$status"
 
-      - name: Generate Cydia repo metadata
+      - name: Verify package
         run: |
-          chmod +x scripts/make-repo.sh
-          ./scripts/make-repo.sh
+          python3 scripts/verify-deb.py "$(ls packages/*.deb | head -n1)"
 
-      - name: Upload .deb
+      - name: Stage distributables
+        run: |
+          mkdir -p dist
+          cp -f packages/*.deb dist/
+          chmod +x scripts/make-repo.sh
+          REPO_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" ./scripts/make-repo.sh
+          ls -l dist repo
+
+      - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
         with:
           name: rollie-deb
@@ -81,12 +87,22 @@ jobs:
           path: build.log
           if-no-files-found: ignore
 
-      - name: Publish build log to branch (debug)
-        if: always() && github.event_name == 'push'
+      - name: Commit .deb and Cydia repo back to the branch
+        if: github.event_name == 'push'
+        run: |
+          git config --local user.email "ci@rollie.local"
+          git config --local user.name "Rollie CI"
+          git add -f dist repo
+          git diff --cached --quiet && echo "dist already up to date" || \
+            git commit -m "chore(ci): update built .deb [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - name: Publish failure log for debugging
+        if: failure()
         run: |
           cp build.log ci-build.log 2>/dev/null || echo "no build log produced" > ci-build.log
           git config --local user.email "ci@rollie.local"
           git config --local user.name "Rollie CI"
           git add -f ci-build.log
-          git commit -m "ci: build log [ci-log]" || true
+          git commit -m "ci: failure log [skip ci]" || true
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
